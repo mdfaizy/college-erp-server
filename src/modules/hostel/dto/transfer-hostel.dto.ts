@@ -1,15 +1,28 @@
-import { IsInt, IsNotEmpty, IsPositive, IsString } from "class-validator";
+// import { IsInt, IsNotEmpty, IsPositive, IsString } from "class-validator";
+
+// export class TransferHostelDto {
+//   @IsInt()
+//   @IsPositive()
+//   studentId!: number;
+
+//   @IsInt()
+//   @IsPositive()
+//   newRoomId!: number;
+
+//   @IsNotEmpty()
+//   @IsString()
+//   reason!: string;
+// }
+
+import { IsInt } from "class-validator";
 
 export class TransferHostelDto {
   @IsInt()
-  @IsPositive()
   studentId!: number;
 
   @IsInt()
-  @IsPositive()
-  newRoomId!: number;
+  newHostelId!: number;
 
-  @IsNotEmpty()
-  @IsString()
-  reason!: string;
+  @IsInt()
+  semester!: number;
 }

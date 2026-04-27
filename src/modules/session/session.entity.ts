@@ -2,11 +2,13 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
-  ManyToOne
+  ManyToOne,
+  Unique
 } from "typeorm";
 import { College } from "../college/college.entity";
 
 @Entity("sessions")
+@Unique(["name", "college"]) 
 export class Session {
   @PrimaryGeneratedColumn()
   id!: number;
@@ -19,4 +21,8 @@ export class Session {
 
   @Column({ default: true })
   isActive!: boolean;
+
+  // 🔥 ADD THIS
+  @Column({ default: false })
+  isDeleted!: boolean;
 }

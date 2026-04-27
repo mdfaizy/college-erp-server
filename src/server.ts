@@ -34,6 +34,25 @@ AppDataSource.initialize()
 
     app.use("/api", routes);
 
+
+    app.use(
+  (
+    err: any,
+    req: any,
+    res: any,
+    next: any
+  ) => {
+    console.error("GLOBAL ERROR:", err);
+
+    res.status(500).json({
+      success: false,
+      message:
+        err.message ||
+        "Internal Server Error",
+    });
+  }
+);
+
     app.listen(5000, () => {
       console.log("Server running on http://localhost:5000 🚀")
     })

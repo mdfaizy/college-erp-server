@@ -5,6 +5,6 @@ const router = Router();
 const controller = new DepartmentController();
 
 router.post("/create",authMiddleware, controller.create);
-router.get("/", controller.getAll);
+router.get("/", authMiddleware,controller.getAll);
 
 export default router;

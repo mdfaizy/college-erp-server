@@ -1,7 +1,7 @@
 import { AppDataSource } from "../../config/data-source";
 import { Semester } from "./semester.entity";
 import { DeepPartial } from "typeorm";
-
+import { getCollegeFilter } from "../../utils/tenant";
 export class SemesterRepository {
   private repo = AppDataSource.getRepository(Semester);
 
@@ -9,8 +9,11 @@ export class SemesterRepository {
     return await this.repo.save(this.repo.create(data));
   }
 
-  async getAll() {
+  async getAll(user: any) {
     return await this.repo.find({
+      where: {
+      ...getCollegeFilter(user),
+    },
       relations: ["course", "college"]
     });
   }

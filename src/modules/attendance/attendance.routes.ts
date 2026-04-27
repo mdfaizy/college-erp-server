@@ -6,21 +6,21 @@ const router = Router();
 const controller = new AttendanceController();
 
 router.post("/mark", authMiddleware,controller.mark);
-router.get("/student/:studentId", controller.studentReport);
-router.get("/defaulters", controller.defaulters);
+router.get("/student/:studentId", authMiddleware,controller.studentReport);
+router.get("/defaulters", authMiddleware, controller.defaulters);
 router.get(
-  "/my-attendance",
+  "/my-attendance",  authMiddleware,
   controller.myAttendance
 );
 
-router.get("/monthly", controller.monthly);
+router.get("/monthly",  authMiddleware, controller.monthly);
 
 router.get(
   "/subject-wise/:studentId",
   controller.subjectWise
 );
 
-router.get("/history", controller.history);
+router.get("/history",authMiddleware  , controller.history);
 router.patch(
   "/:sessionId",
 
@@ -29,7 +29,7 @@ router.patch(
 
 router.get(
   "/session/:id",
-        
+        authMiddleware,
   controller.getSessionDetails
 );
 

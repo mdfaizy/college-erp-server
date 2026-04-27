@@ -12,6 +12,17 @@ export class RoleService {
     return this.repo.createRole(name, collegeId);
   }
 
+
+  // ✅ GET ROLE BY ID
+getRoleById(id: number, collegeId: number) {
+  return this.repo.findById(id, collegeId);
+}
+
+// ✅ UPDATE ROLE
+updateRole(id: number, name: string, collegeId: number) {
+  return this.repo.updateRole(id, name, collegeId);
+}
+
   assignPermissions(roleId: number, permissionIds: number[], collegeId: number) {
     return this.repo.assignPermissions(roleId, permissionIds, collegeId);
   }

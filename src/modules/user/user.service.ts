@@ -215,7 +215,8 @@ async createUser(
       .getRepository(Role)
       .findOne({
         where: {
-          id: Number(data.roleId),
+          // id: Number(data.roleId),
+          name: data.roleName,
         },
       });
 
@@ -235,11 +236,31 @@ async createUser(
   
  
 
- async toggleUserStatus(id: number) {
+//  async toggleUserStatus(id: number) {
+//   const user = await this.userRepo.findById(id);
+
+//   if (!user) {
+//     throw new Error("User not found");
+//   }
+
+//   user.isActive = !user.isActive;
+
+//   return await this.userRepo.save(user);
+// }
+
+async toggleUserStatus(id: number, currentUser: any) {
   const user = await this.userRepo.findById(id);
 
   if (!user) {
     throw new Error("User not found");
+  }
+
+  // 🔥 SECURITY CHECK
+  if (
+    currentUser.collegeId &&
+    user.college?.id !== currentUser.collegeId
+  ) {
+    throw new Error("Unauthorized");
   }
 
   user.isActive = !user.isActive;

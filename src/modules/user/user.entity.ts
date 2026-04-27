@@ -7,6 +7,7 @@ import {
   OneToMany,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToOne,
 } from "typeorm";
 import { College } from "../college/college.entity";
 import { UserRole } from "../role/user-role.entity";
@@ -49,8 +50,11 @@ export class User {
   @OneToMany(() => Token, (token) => token.user)
  tokens!: Token[];
   // Uncomment when ready
-  @OneToMany(() => Student, (student) => student.user)
-  students!: Student[];
+  // @OneToMany(() => Student, (student) => student.user)
+  // students!: Student[];
+
+  @OneToOne(() => Student, (student) => student.user)
+student!: Student;
 
   @OneToMany(() => Teacher, (teacher) => teacher.user)
   teachers!: Teacher[];

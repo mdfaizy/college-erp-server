@@ -3,6 +3,7 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   ManyToOne,
+  JoinColumn ,
   Unique,
 } from "typeorm";
 import { User } from "../user/user.entity";
@@ -14,13 +15,25 @@ export class UserRole {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @ManyToOne(() => User, (user) => user.roles, {
-    onDelete: "CASCADE",
-  })
-  user!: User;
+  // @ManyToOne(() => User, (user) => user.roles, {
+  //   onDelete: "CASCADE",
+  // })
+  // user!: User;
 
-  @ManyToOne(() => Role, (role) => role.users, {
-    onDelete: "CASCADE",
-  })
-  role!: Role;
+  // @ManyToOne(() => Role, (role) => role.users, {
+  //   onDelete: "CASCADE",
+  // })
+  // role!: Role;
+
+  @ManyToOne(() => User, (user) => user.roles, {
+  onDelete: "CASCADE",
+})
+@JoinColumn({ name: "userId" })   // 🔥 ADD THIS
+user!: User;
+
+@ManyToOne(() => Role, (role) => role.userRoles, {
+  onDelete: "CASCADE",
+})
+@JoinColumn({ name: "roleId" })   // 🔥 ADD THIS
+role!: Role;
 }

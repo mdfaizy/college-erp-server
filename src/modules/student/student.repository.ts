@@ -94,6 +94,7 @@ import { AppDataSource } from "../../config/data-source";
 import { Student } from "./student.entity";
 import { StudentAcademic } from "./studentAcademic.entity";
 import { User } from "../user/user.entity";
+import { getCollegeFilter } from "../../utils/tenant";
 
 export class StudentRepository {
   private studentRepo =
@@ -134,32 +135,110 @@ export class StudentRepository {
     });
   }
 
-  async getAllStudents() {
-    return this.studentRepo.find({
-      relations: [
-        "user",
-        "college",
-        "academics",
-        "academics.course",
-        "academics.department",
-        "academics.session",
-      ],
+
+//   async getStudentsBySemester(
+//   semesterId: number
+// ) {
+//   return await this.studentRepo
+//     .createQueryBuilder("student")
+//     .leftJoinAndSelect(
+//       "student.user",
+//       "user"
+//     )
+//     .leftJoinAndSelect(
+//       "student.academics",
+//       "academic"
+//     )
+//     .where(
+//       "academic.semesterId = :semesterId",
+//       { semesterId }
+//     )
+//     .andWhere(
+//       "academic.isActive = true"
+//     )
+//     .getMany();
+// }
+
+async getStudentsBySemester(
+  semesterId: number,
+  user: any
+) {
+  return await this.studentRepo
+    .createQueryBuilder("student")
+    .leftJoinAndSelect("student.user", "user")
+    .leftJoinAndSelect("student.academics", "academic")
+    .where("academic.semesterId = :semesterId", { semesterId })
+    .andWhere("academic.isActive = true")
+    .andWhere("student.collegeId = :collegeId", {
+      collegeId: user.collegeId,
+    })
+    .getMany();
+}
+
+// async getAllStudents(user: any) {
+//   return this.studentRepo.find({
+//     where: {
+//       ...getCollegeFilter(user),
+//     },
+//     relations: [
+//       "user",
+//       "college",
+//       "academics",
+//       "academics.course",
+//       "academics.department",
+//       "academics.session",
+//     ],
+//   });
+// }
+
+async getAllStudents({ page, limit, search, user }: any) {
+  const qb = this.studentRepo
+    .createQueryBuilder("student")
+    .leftJoinAndSelect("student.user", "user")
+    .leftJoinAndSelect("student.academics", "academic")
+    .leftJoinAndSelect("academic.course", "course")
+    .leftJoinAndSelect("academic.department", "department")
+    .leftJoinAndSelect("academic.session", "session")
+    .where("student.collegeId = :collegeId", {
+      collegeId: user.collegeId,
     });
+
+  // 🔍 SEARCH
+  if (search) {
+    qb.andWhere(
+      `(user.name LIKE :search OR student.mobile LIKE :search)`,
+      { search: `%${search}%` }
+    );
   }
 
-  async getStudentById(id: number) {
-    return this.studentRepo.findOne({
-      where: { id },
-      relations: [
-        "user",
-        "college",
-        "academics",
-        "academics.course",
-        "academics.department",
-        "academics.session",
-      ],
-    });
-  }
+  // 📄 PAGINATION
+  qb.skip((page - 1) * limit).take(limit);
+
+  const [data, total] = await qb.getManyAndCount();
+
+  return {
+    data,
+    total,
+    page,
+    totalPages: Math.ceil(total / limit),
+  };
+}
+async getStudentById(id: number, user: any) {
+  return this.studentRepo.findOne({
+    where: {
+      id,
+      ...getCollegeFilter(user),
+    },
+    relations: [
+      "user",
+      "college",
+      "academics",
+      "academics.course",
+      "academics.department",
+      "academics.session",
+    ],
+  });
+}
 
 
   async getActiveAcademic(studentId: number) {
@@ -185,6 +264,22 @@ async updateAcademic(id: number, data: Partial<StudentAcademic>) {
   });
 }
 
+async getMyProfile(userId: number, user: any) {
+  return this.studentRepo.findOne({
+    where: {
+      user: { id: userId },
+      ...getCollegeFilter(user), // 🔥 tenant security
+    },
+    relations: [
+      "user",
+      "college",
+      "academics",
+      "academics.course",
+      "academics.department",
+      "academics.session",
+    ],
+  });
+}
 async updateStudent(student: Student) {
   return await this.studentRepo.save(student);
 } 

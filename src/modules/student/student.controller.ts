@@ -1,83 +1,3 @@
-// import { Response } from "express";
-// import { StudentService } from "./student.service";
-// import { AuthRequest } from "../../types/authRequest";
-
-// const service = new StudentService();
-
-// export class StudentController {
-
-//   async create(req: AuthRequest, res: Response) {
-//     try {
-//       const result = await service.createStudent(req.body, req.user);
-
-//       res.status(201).json({
-//         message: "Student Created Successfully",
-//         data: result
-//       });
-
-//     } catch (error: any) {
-//       res.status(500).json({
-//         message: error.message
-//       });
-//     }
-//   }
-
-//   // ✅ GET ALL
-// async getAll(req: AuthRequest, res: Response) {
-//   try {
-//     const data = await service.getAllStudents();
-
-//     res.json({
-//       message: "Students fetched successfully",
-//       data
-//     });
-
-//   } catch (error: any) {
-//     res.status(500).json({
-//       message: error.message
-//     });
-//   }
-// }
-
-// // ✅ GET BY ID
-// async getById(req: AuthRequest, res: Response) {
-//   try {
-//     const id = Number(req.params.id);
-
-//     const data = await service.getStudentById(id);
-
-//     res.json({
-//       message: "Student fetched successfully",
-//       data
-//     });
-
-//   } catch (error: any) {
-//     res.status(404).json({
-//       message: error.message
-//     });
-//   }
-// }   
-
-//   async promote(req: AuthRequest, res: Response) {
-//     try {
-//       const studentId = Number(req.params.id);
-
-//       const data = await service.promoteStudent(studentId);
-
-//       res.json({
-//         message: "Student Promoted Successfully",
-//         data
-//       });
-
-//     } catch (error: any) {
-//       res.status(400).json({
-//         message: error.message
-//       });
-//     }
-//   }
-// }
-
-
 import { Response } from "express";
 import { StudentService } from "./student.service";
 import { AuthRequest } from "../../types/authRequest";
@@ -102,23 +22,65 @@ export class StudentController {
     }
   }
 
-
-    // ✅ GET ALL
-async getAll(req: AuthRequest, res: Response) {
+async update(req: AuthRequest, res: Response) {
   try {
-    const data = await service.getAllStudents();
+    const id = Number(req.params.id);
+
+    const data = await service.updateStudent(
+      id,
+      req.body,
+      req.user
+    );
 
     res.json({
-      message: "Students fetched successfully",
-      data
+      message: "Student updated successfully",
+      data,
     });
 
   } catch (error: any) {
-    res.status(500).json({
-      message: error.message
+    res.status(400).json({
+      message: error.message,
     });
   }
 }
+    // ✅ GET ALL
+// async getAll(req: AuthRequest, res: Response) {
+//   try {
+//     // const data = await service.getAllStudents();
+//     const data = await service.getAllStudents(req.user);
+
+//     res.json({
+//       message: "Students fetched successfully",
+//       data
+//     });
+
+//   } catch (error: any) {
+//     res.status(500).json({
+//       message: error.message
+//     });
+//   }
+// }
+
+async getAll(req: AuthRequest, res: Response) {
+  try {
+    const { page = 1, limit = 10, search } = req.query;
+
+    const data = await service.getAllStudents({
+      page: Number(page),
+      limit: Number(limit),
+      search: search as string,
+      user: req.user,
+    });
+
+    res.json(data);
+
+  } catch (error: any) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+}
+
   async completeProfile(
     req: AuthRequest,
     res: Response
@@ -166,7 +128,8 @@ async getById(req: AuthRequest, res: Response) {
   try {
     const id = Number(req.params.id);
 
-    const data = await service.getStudentById(id);
+    // const data = await service.getStudentById(id);
+    const data = await service.getStudentById(id, req.user);
 
     res.json({
       message: "Student fetched successfully",
@@ -182,7 +145,10 @@ async getById(req: AuthRequest, res: Response) {
 
 async getMyProfile(req: AuthRequest, res: Response) {
   try {
-    const data = await service.getMyProfile(req.user.id);
+   const data = await service.getMyProfile(
+  req.user.id,
+  req.user
+);
 
     res.json({
       message: "Profile fetched successfully",
@@ -210,6 +176,33 @@ async updateMyProfile(req: AuthRequest, res: Response) {
 
   } catch (error: any) {
     res.status(400).json({
+      message: error.message,
+    });
+  }
+}
+
+async getStudentsBySemester(
+  req: AuthRequest,
+  res: Response
+) {
+  try {
+    const semesterId = Number(
+      req.params.semesterId
+    );
+
+   
+    const data = await service.getStudentsBySemester(
+  semesterId,
+  req.user
+);
+
+    res.json({
+      message:
+        "Students fetched successfully",
+      data,
+    });
+  } catch (error: any) {
+    res.status(500).json({
       message: error.message,
     });
   }

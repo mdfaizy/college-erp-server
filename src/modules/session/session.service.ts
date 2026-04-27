@@ -17,7 +17,32 @@ export class SessionService {
     });
   }
 
-  async getAll() {
-    return await this.repo.getAll();
+async getAll(user: any) {
+  return await this.repo.getAll(user);
+}
+ // ✅ GET BY ID
+  async getById(id: number, user: any) {
+    const session = await this.repo.getById(id, user);
+
+    if (!session) {
+      throw new Error("Session not found");
+    }
+
+    return session;
+  }
+
+  // ✅ UPDATE
+  async update(id: number, data: any, user: any) {
+    return await this.repo.update(id, data, user);
+  }
+
+  // ✅ TOGGLE
+  async toggle(id: number, user: any) {
+    return await this.repo.toggle(id, user);
+  }
+
+  // ✅ DELETE
+  async delete(id: number, user: any) {
+    return await this.repo.delete(id, user);
   }
 }

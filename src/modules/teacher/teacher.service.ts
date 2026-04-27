@@ -80,23 +80,29 @@ export class TeacherService {
     };
   }
 
-  async getAllTeachers() {
-    return await this.teacherRepo.findAll();
+async getAllTeachers(user: any) {
+  return await this.teacherRepo.findAll(user);
+}
+
+async getTeacherById(id: number, user: any) {
+  const teacher = await this.teacherRepo.findById(id, user);
+
+  if (!teacher) {
+    throw new Error("Not found or unauthorized");
   }
 
-  async getTeacherById(id: number) {
-    return await this.teacherRepo.findById(id);
-  }
+  return teacher;
+}
 
-  async updateTeacher(id: number, data: any) {
-    return await this.teacherRepo.updateTeacher(id, data);
-  }
+async updateTeacher(id: number, data: any, user: any) {
+  return await this.teacherRepo.updateTeacher(id, data, user);
+}
 
-  async deleteTeacher(id: number) {
-    await this.teacherRepo.deleteTeacher(id);
+async deleteTeacher(id: number, user: any) {
+  await this.teacherRepo.deleteTeacher(id, user);
 
-    return {
-      message: "Teacher deleted successfully",
-    };
-  }
+  return {
+    message: "Teacher deleted successfully",
+  };
+}
 }

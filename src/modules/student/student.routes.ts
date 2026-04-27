@@ -49,6 +49,7 @@
     import { Router } from "express";
     import { StudentController } from "./student.controller";
     import { authMiddleware } from "../../middlewares/auth.middleware";
+import { authorizePermissions } from "../../middlewares/permission.middleware";
 
     const router = Router();
     const controller = new StudentController();
@@ -56,15 +57,23 @@
     router.post(
     "/",
     authMiddleware,
+    authorizePermissions(["CREATE_STUDENT"]),
     controller.create.bind(controller)
     );
 
     router.get(
     "/",
     authMiddleware,
+    // authorizePermissions(["VIEW_STUDENT"]),
     controller.getAll.bind(controller)
     );
 
+    router.put(
+  "/:id",
+  authMiddleware,
+  // authorizePermissions(["EDIT_STUDENT"]),
+  controller.update.bind(controller)
+);
     router.get(
     "/me",
     authMiddleware,
@@ -80,13 +89,24 @@
     router.get(
     "/:id",
     authMiddleware,
+    authorizePermissions(["VIEW_STUDENT"]),
     controller.getById.bind(controller)
     );
 
     router.post(
     "/:id/promote",
     authMiddleware,
+    authorizePermissions(["EDIT_STUDENT"]),
     controller.promote.bind(controller)
     );
+
+    router.get(
+  "/by-semester/:semesterId",
+  authMiddleware,
+   authorizePermissions(["VIEW_STUDENT"]),
+  controller.getStudentsBySemester.bind(
+    controller
+  )
+);  
 
     export default router;

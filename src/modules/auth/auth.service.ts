@@ -167,7 +167,7 @@ import { AppDataSource } from "../../config/data-source";
 import { hashPassword } from "../../utils/password";
 import { UserRepository } from "../user/user.repository";
 import { TokenRepository } from "../token/token.repository";
-
+import { User } from "../user/user.entity";
 import { College } from "../college/college.entity";
 import { Role } from "../role/role.entity";
 import { UserRole } from "../role/user-role.entity";
@@ -181,56 +181,55 @@ const userRepo = new UserRepository();
 const tokenRepo = new TokenRepository();
 
 export class AuthService {
-  async register(data: any) {
-    const {
-      collegeName,
-      collegeEmail,
-      phone,
-      address,
-      adminName,
-      adminEmail,
-      password,
-    } = data;
+//   async register(data: any) {
+//     const {
+//       collegeName,
+//       collegeEmail,
+//       phone,
+//       address,
+//       adminName,
+//       adminEmail,
+//       password,
+//     } = data;
 
-    const existing = await userRepo.findByEmail(adminEmail);
+//     const existing = await userRepo.findByEmail(adminEmail);
 
-    if (existing) {
-      throw new Error("Admin email already exists");
-    }
+//     if (existing) {
+//       throw new Error("Admin email already exists");
+//     }
 
-    const college = await AppDataSource.getRepository(College).save({
-      name: collegeName,
-      email: collegeEmail,
-      phone,
-      address,
-    });
+//     const college = await AppDataSource.getRepository(College).save({
+//       name: collegeName,
+//       email: collegeEmail,
+//       phone,
+//       address,
+//     });
 
-    // const hashedPassword = await bcrypt.hash(password, 10);
-    // password: await hashPassword(data.password),
+//     // const hashedPassword = await bcrypt.hash(password, 10);
+//     // password: await hashPassword(data.password),
 
-    const user = await userRepo.createUser({
-      name: adminName,
-      email: adminEmail,
-      // password: hashedPassword,
-      password: await hashPassword(data.password),
-      college,
-    });
+//     const user = await userRepo.createUser({
+//       name: adminName,
+//       email: adminEmail,
+//       // password: hashedPassword,
+//       password: await hashPassword(data.password),
+//       college,
+//     });
 
-    const role = await roleRepo.findOne({
-      where: { name: "COLLEGE_ADMIN" },
-    });
+//     const role = await roleRepo.findOne({
+//       where: { name: "COLLEGE_ADMIN" },
+//     });
+// if (!role || !role.id) {
+//   throw new Error("Invalid role found");
+// }
 
-    if (!role) {
-      throw new Error("COLLEGE_ADMIN role not found");
-    }
+//     await userRoleRepo.save({
+//       user,
+//       role,
+//     });
 
-    await userRoleRepo.save({
-      user,
-      role,
-    });
-
-    return { college, user };
-  }
+//     return { college, user };
+//   }
 
 
   //  async register(data: any) {
@@ -381,6 +380,71 @@ export class AuthService {
   //     token,
   //   };
   // }
+
+
+  async register(data: any) {
+  return await AppDataSource.transaction(async (manager) => {
+    
+    const {
+      collegeName,
+      collegeEmail,
+      phone,
+      address,
+      adminName,
+      adminEmail,
+      password,
+    } = data;
+
+    // ✅ Check existing user
+    const existing = await manager.findOne(User, {
+      where: { email: adminEmail, isDeleted: false },
+    });
+
+    if (existing) {
+      throw new Error("Admin email already exists");
+    }
+
+    // ✅ Create college
+    const college = manager.create(College, {
+      name: collegeName,
+      email: collegeEmail,
+      phone,
+      address,
+    });
+
+    const savedCollege = await manager.save(College, college);
+
+    // ✅ Create user
+    const user = manager.create(User, {
+      name: adminName,
+      email: adminEmail,
+      password: await hashPassword(password),
+      college: savedCollege,
+      emailVerified: true,
+    });
+
+    const savedUser = await manager.save(User, user);
+
+    // ✅ Get role
+    const role = await manager.findOne(Role, {
+      where: { name: "COLLEGE_ADMIN" },
+    });
+
+    if (!role) {
+      throw new Error("COLLEGE_ADMIN role not found");
+    }
+
+    // ✅ Assign role
+    const userRole = manager.create(UserRole, {
+      user: savedUser,
+      role,
+    });
+
+    await manager.save(UserRole, userRole);
+
+    return { college: savedCollege, user: savedUser };
+  });
+}
 
   async login(data: any) {
   const { email, password } = data;

@@ -1,11 +1,24 @@
-import { IsInt, IsPositive } from "class-validator";
+// import { IsInt, IsPositive } from "class-validator";
+
+// export class AssignHostelDto {
+//   @IsInt()
+//   @IsPositive()
+//   studentId!: number;
+
+//   @IsInt()
+//   @IsPositive()
+//   roomId!: number;
+// }
+
+import { IsInt } from "class-validator";
 
 export class AssignHostelDto {
   @IsInt()
-  @IsPositive()
   studentId!: number;
 
   @IsInt()
-  @IsPositive()
-  roomId!: number;
+  hostelId!: number;
+
+  @IsInt()
+  semester!: number;
 }

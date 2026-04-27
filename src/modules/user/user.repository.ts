@@ -1,3 +1,4 @@
+import console from "node:console";
 import { AppDataSource } from "../../config/data-source";
 import { User } from "./user.entity";
 import { IsNull } from "typeorm";
@@ -26,8 +27,11 @@ export class UserRepository {
   "college",
   "roles",
   "roles.role",
+  "roles.role.privileges",
+      "roles.role.privileges.permission",
   "teachers",
-  "students",
+  // "students",
+    "student", 
 ]
   });
 }
@@ -42,10 +46,13 @@ export class UserRepository {
     where: { id },
     relations: [
       "teachers",
-      "students",
+      // "students",
       "college",
       "roles",
       "roles.role",
+      "roles.role.privileges", // ✅ add
+      "roles.role.privileges.permission",
+      "student",
     ],
   });
 } 
@@ -57,24 +64,58 @@ export class UserRepository {
   //   });
   // }
 
-  async findAll(user: any) {
+//   async findAll(user: any) {
 
-  // ✅ SUPER ADMIN → sab data
-  if (!user.collegeId) {
-    return this.repo.find({
+//   // ✅ SUPER ADMIN → sab data
+//   if (!user.collegeId) {
+//     return this.repo.find({
+//       where: { isDeleted: false },
+//       relations: ["college", "roles", "roles.role"] 
+//     });
+//   }
+
+//   // ✅ NORMAL USER → only own college
+//   return this.repo.find({
+//     where: {
+//       isDeleted: false,
+//       college: { id: user.collegeId }
+//     },
+//     relations: ["college", "roles", "roles.role"] 
+//   });
+// }
+
+async findAll(user: any) {
+  const role = user.roles?.[0]?.role?.name;
+
+  // SUPER ADMIN
+  if (role === "SUPER_ADMIN") {
+    return this.repo.find({   
       where: { isDeleted: false },
-      relations: ["college", "roles", "roles.role"] 
+      relations: ["college", "roles", "roles.role"],
     });
   }
 
-  // ✅ NORMAL USER → only own college
+  // ADMIN → own college only
+  // if (role === "ADMIN") {
+  //   return this.repo.find({
+  //     where: {
+  //       isDeleted: false,
+  //       college: { id: user.college?.id },
+  //     },
+  //     relations: ["college", "roles", "roles.role"],
+  //   });
+  // }
+
   return this.repo.find({
     where: {
       isDeleted: false,
-      college: { id: user.collegeId }
+      college: { id: user.collegeId },
     },
-    relations: ["college", "roles", "roles.role"] 
+    relations: ["college", "roles", "roles.role"],
   });
+
+  // ❌ others
+  throw new Error("Unauthorized");
 }
 
   // ✅ Soft delete

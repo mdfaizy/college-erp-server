@@ -45,6 +45,21 @@ export class RoleRepository {
   });
 }
 
+
+// ✅ UPDATE ROLE
+async updateRole(
+  id: number,
+  name: string,
+  collegeId: number
+) {
+  const role = await this.findEntityById(id, collegeId);
+
+  if (!role) throw new Error("Role not found");
+
+  role.name = name;
+
+  return await this.repo.save(role);
+}
 async findById(id: number, collegeId: number) {
   const role = await this.findEntityById(id, collegeId);
 
@@ -92,20 +107,23 @@ createRole(name: string, collegeId: number) {
 //   return this.repo.save(role);
 // }
 
-async assignPermissions(roleId: number, permissionIds: number[], collegeId: number) {
-  const role = await this.findEntityById(roleId, collegeId); // ✅ FIX
+async assignPermissions(
+  roleId: number,
+  permissionIds: number[],
+  collegeId: number
+): Promise<Role> {
+
+  const role = await this.findEntityById(roleId, collegeId);
   if (!role) throw new Error("Role not found");
 
-  const existingPermissionIds =
-    role.privileges?.map((p) => p.permission.id) || [];
-
-  const filteredIds = permissionIds.filter(
-    (id) => !existingPermissionIds.includes(id)
-  );
-
   const permissions = await this.permissionRepo.find({
-    where: { id: In(filteredIds) },
+    where: { id: In(permissionIds) },
   });
+
+  const rolePrivilegeRepo = AppDataSource.getRepository(RolePrivilege);
+
+  // ✅ OPTIONAL (recommended): remove old permissions first
+  await rolePrivilegeRepo.delete({ role: { id: roleId } });
 
   const newPrivileges = permissions.map((perm) => {
     const rp = new RolePrivilege();
@@ -114,9 +132,17 @@ async assignPermissions(roleId: number, permissionIds: number[], collegeId: numb
     return rp;
   });
 
-  role.privileges = [...(role.privileges || []), ...newPrivileges];
+  await rolePrivilegeRepo.save(newPrivileges);
 
-  return this.repo.save(role);
+  // 🔁 fetch updated role
+  const updatedRole = await this.findEntityById(roleId, collegeId);
+
+  // ✅ CRITICAL FIX (no null return)
+  if (!updatedRole) {
+    throw new Error("Role not found after update");
+  }
+
+  return updatedRole;
 }
 
  async deleteRole(id: number, collegeId: number) {

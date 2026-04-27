@@ -16,6 +16,9 @@
     import attendanceRoutes from "../modules/attendance/attendance.routes"
     import subjectRoutes from "../modules/subject/subject.routes";
     import hostelRoutes from "../modules/hostel/hostel.routes"
+    import feesRoutes from "../modules/fee/fee.routes"
+    import resultRoutes from "../modules/result/result.routes"
+    import paymentRoutes from "../modules/payment/payment.routes"
     const router = Router();
 
     // ✅ All routes
@@ -39,5 +42,10 @@
 
 router.use("/subjects", subjectRoutes);
     router.use("/hostel",hostelRoutes);
-
+    router.use('/fees',feesRoutes);
+    router.use("/result",resultRoutes)
+router.use(
+  "/payments",
+  paymentRoutes
+);
     export default router;

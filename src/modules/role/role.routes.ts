@@ -80,6 +80,24 @@ router.post(
  
   (req: Request, res: Response) =>
     roleController.assignPermissions(req, res)
+
+
 );
 
+
+// ✅ GET BY ID
+router.get(
+  "/:id",
+  authMiddleware,
+  (req: Request, res: Response) =>
+    roleController.getRoleById(req, res)
+);
+
+// ✅ UPDATE
+router.put(
+  "/:id",
+  authMiddleware,
+  (req: Request, res: Response) =>
+    roleController.updateRole(req, res)
+);  
 export default router;

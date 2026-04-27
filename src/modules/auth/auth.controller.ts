@@ -1,56 +1,3 @@
-// import { Request, Response } from "express";
-// import { AuthService } from "./auth.service";
-
-// const authService = new AuthService();
-
-// export class AuthController {
-
-//   // ✅ REGISTER
-//   async register(req: Request, res: Response) {
-//     try {
-//       const user = await authService.register(req.body);
-
-//       res.status(201).json({
-//         message: "User registered successfully",
-//         user
-//       });
-
-//     } catch (err: any) {
-//       res.status(400).json({ message: err.message });
-//     }
-//   }
-
-//   // ✅ LOGIN
-//   async login(req: Request, res: Response) {
-//     try {
-//       const { user, token } = await authService.login(req.body);
-
-//       // 🍪 Cookie set
-//       res.cookie("token", token, {
-//         httpOnly: true,
-//         secure: false,
-//         sameSite: "lax"
-//       });
-
-//       res.json({
-//         message: "Login successful",
-//         user,
-//         token
-//       });
-
-//     } catch (err: any) {
-//       res.status(401).json({ message: err.message });
-//     }
-//   }
-
-//   // ✅ LOGOUT
-//   async logout(req: Request, res: Response) {
-//     res.clearCookie("token");
-//     res.json({ message: "Logged out successfully" });
-//   }
-// }
-
-
 
 import { Request, Response } from "express";
 import { AuthService } from "./auth.service";
@@ -62,7 +9,7 @@ export class AuthController {
   async register(req: Request, res: Response) {
     try {
       const data = await authService.register(req.body);
-
+console.log("REGISTER DATA:", data);
       res.status(201).json({
         message: "College & Admin created successfully",
         data
@@ -111,6 +58,7 @@ async login(req: Request, res: Response) {
     const { user, accessToken, refreshToken } =
     
       await authService.login(req.body);
+ console.log("USER FROM SERVICE:", user);
 
       console.log("SETTING COOKIE:", refreshToken);
     // res.cookie("refreshToken", refreshToken, {

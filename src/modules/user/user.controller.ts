@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { UserService } from "./user.service";
-
+import { AuthRequest } from "../../types/authRequest";
 const userService = new UserService();
 
 export class UserController {
@@ -18,12 +18,34 @@ export class UserController {
 
 
 
-async toggleStatus(req: Request, res: Response) {
+// async toggleStatus(req: Request, res: Response) {
+//   try {
+//     const id = Number(req.params.id);
+
+//     const updatedUser =
+//       // await userService.toggleUserStatus(id);
+//       await userService.toggleUserStatus(id, req.user);
+
+//     res.status(200).json({
+//       success: true,
+//       message: "User status updated successfully",
+//       data: updatedUser,
+//     });
+
+//   } catch (err: any) {
+//     res.status(400).json({
+//       success: false,
+//       message: err.message,
+//     });
+//   }
+// }
+
+async toggleStatus(req: AuthRequest, res: Response) {
   try {
     const id = Number(req.params.id);
 
     const updatedUser =
-      await userService.toggleUserStatus(id);
+      await userService.toggleUserStatus(id, req.user);
 
     res.status(200).json({
       success: true,
@@ -38,6 +60,8 @@ async toggleStatus(req: Request, res: Response) {
     });
   }
 }
+
+
 async create(req: any, res: Response) {
     try {
       const user = await userService.createUser(req.body, req.user);

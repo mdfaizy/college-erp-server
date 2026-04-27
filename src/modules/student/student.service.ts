@@ -322,8 +322,16 @@ private userService = new UserService();
 
   return { user, student, academic };
 }
-async getAllStudents() {
-  return await this.repo.getAllStudents();
+// async getAllStudents(user: any) {
+//   return await this.repo.getAllStudents(user);
+// }
+async getAllStudents({ page, limit, search, user }: any) {
+  return await this.repo.getAllStudents({
+    page,
+    limit,
+    search,
+    user,
+  });
 }
   async completeProfile(userId: number, data: any) {
     const student =
@@ -389,8 +397,17 @@ async getAllStudents() {
 }
 
 // ✅ GET SINGLE STUDENT
-async getStudentById(id: number) {
-  const student = await this.repo.getStudentById(id);
+async getStudentById(id: number, user: any) {
+  const student = await this.repo.getStudentById(id, user);
+
+  if (!student) {
+    throw new Error("Not found or unauthorized");
+  }
+
+  return student;
+}
+async getMyProfile(userId: number, user: any) {
+  const student = await this.repo.getMyProfile(userId, user);
 
   if (!student) {
     throw new Error("Student not found");
@@ -398,16 +415,11 @@ async getStudentById(id: number) {
 
   return student;
 }
-async getMyProfile(userId: number) {
-  const student = await this.repo.getStudentByUserId(userId);
 
-  if (!student) {
-    throw new Error("Student not found");
-  }
 
-  return await this.repo.getStudentById(student.id);
+async getStudentsBySemester(semesterId: number, user: any) {
+  return await this.repo.getStudentsBySemester(semesterId, user);
 }
-
 async updateMyProfile(
   userId: number,
   data: any
@@ -487,6 +499,67 @@ async updateMyProfile(
   return await this.repo.updateStudent(
     student
   );
+}
+
+async updateStudent(
+  studentId: number,
+  data: any,
+  user: any
+) {
+  const student =
+    await this.repo.getStudentById(
+      studentId,
+      user
+    );
+
+  if (!student) {
+    throw new Error("Student not found");
+  }
+
+  // ✅ USER NAME UPDATE
+  if (data.name) {
+    student.user.name = data.name;
+  }
+
+  // ✅ BASIC INFO
+  Object.assign(student, {
+    mobile: data.mobile ?? student.mobile,
+    status: data.status ?? student.status,
+  });
+
+  await this.repo.updateStudent(student);
+
+  // ✅ ACADEMIC UPDATE
+  const academic =
+    await this.repo.getActiveAcademic(
+      studentId
+    );
+
+  if (academic) {
+    Object.assign(academic, {
+      course: data.courseId
+        ? { id: data.courseId }
+        : academic.course,
+
+      department: data.departmentId
+        ? { id: data.departmentId }
+        : academic.department,
+
+      session: data.sessionId
+        ? { id: data.sessionId }
+        : academic.session,
+    });
+
+    await this.repo.updateAcademic(
+      academic.id,
+      academic
+    );
+  }
+
+  return {
+    student,
+    academic,
+  };
 }
 
 }

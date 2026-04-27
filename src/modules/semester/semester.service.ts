@@ -44,7 +44,7 @@ async create(data: any, user: any) {
   });
 }
 
-  async getAll() {
-    return await this.repo.getAll();
-  }
+async getAll(user: any) {
+  return await this.repo.getAll(user);
+}
 }

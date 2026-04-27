@@ -36,120 +36,133 @@
 
 
 
-  import {
-    Entity,
-    PrimaryGeneratedColumn,
-    Column,
-    ManyToOne,
-    OneToMany,
-    JoinColumn,
-  } from "typeorm";
+      import {
+        Entity,
+        PrimaryGeneratedColumn,
+        Column,
+        ManyToOne,
+        OneToMany,
+        OneToOne ,
 
-  import { StudentAcademic } from "./studentAcademic.entity";
-  import { User } from "../user/user.entity";
-  import { College } from "../college/college.entity";
-  import {
-    Gender,
-    StudentStatus,
-  } from "./student.enum";
+        JoinColumn,
+      } from "typeorm";
 
-  @Entity("students")
-  export class Student {
-    @PrimaryGeneratedColumn()
-    id!: number;
+      import { StudentAcademic } from "./studentAcademic.entity";
+      import { User } from "../user/user.entity";
+      import { College } from "../college/college.entity";
+      import {
+        Gender,
+        StudentStatus,
+      } from "./student.enum";
 
-    @ManyToOne(() => User, {
-      onDelete: "CASCADE",
-    })
-    @JoinColumn({ name: "userId" })
-    user!: User;
+      @Entity("students")
+      export class Student {
+        @PrimaryGeneratedColumn()
+        id!: number;
 
-    @ManyToOne(() => College, {
-      onDelete: "CASCADE",
-    })
-    college!: College;
+        // @ManyToOne(() => User, {
+        //   onDelete: "CASCADE",
+        // })
+        // @JoinColumn({ name: "userId" })
+        // user!: User;
 
-    @OneToMany(
-      () => StudentAcademic,
-      (academic) => academic.student
-    )
-    academics!: StudentAcademic[];
-
-    
-    @Column({ nullable: true })
-    mobile?: string;
-
-    @Column({ nullable: true })
-    address?: string;
-
-    @Column({ nullable: true })
-    fatherName?: string;
-
-    @Column({ nullable: true })
-    motherName?: string;
-
-    @Column({ type: "date", nullable: true })
-    dob?: Date;
-
-    @Column({ nullable: true })
-aadharNumber?: string;
-  @Column({ nullable: true })
-bloodGroup?: string;
-
-@Column({ nullable: true })
-religion?: string;
-
-@Column({ nullable: true })
-category?: string;
-
-@Column({ nullable: true })
-nationality?: string;
-
-@Column({ nullable: true })
-fatherOccupation?: string;
-
-@Column({ nullable: true })
-motherOccupation?: string;
-
-@Column({ nullable: true })
-guardianName?: string;
-
-@Column({ nullable: true })
-guardianMobile?: string;
-
-@Column({ nullable: true })
-annualIncome?: string;
-
-@Column({ nullable: true })
-city?: string;
-
-@Column({ nullable: true })
-state?: string;
-
-@Column({ nullable: true })
-pincode?: string;
-
-@Column({ nullable: true })
-country?: string;
-
-@Column({ nullable: true })
-photo?: string;
-
-@Column({ nullable: true })
-signature?: string;
-    @Column({
-    type: "enum",
-    enum: Gender,
-    nullable: true,
+        @OneToOne(() => User, (user) => user.student, {
+    onDelete: "CASCADE",
   })
-  gender?: Gender;
+  @JoinColumn({ name: "userId" })
+  user!: User;
 
-  @Column({
-    type: "enum",
-    enum: StudentStatus,
-    default: StudentStatus.ACTIVE,
-  })
-  status!: StudentStatus;
+        @ManyToOne(() => College, {
+          onDelete: "CASCADE",
+        })
+        college!: College;
+        
+        @Column()
+        collegeId!: number;
+
+        @OneToMany(
+          () => StudentAcademic,
+          (academic) => academic.student
+        )
+        academics!: StudentAcademic[];
+
+        
+        @Column({ nullable: true })
+        mobile?: string;
+
+        @Column({ nullable: true })
+        address?: string;
+
+        @Column({ nullable: true })
+        fatherName?: string;
+
+        @Column({ nullable: true })
+        motherName?: string;
+
+        @Column({ type: "date", nullable: true })
+        dob?: Date;
+
+        @Column({ nullable: true })
+    aadharNumber?: string;
+      @Column({ nullable: true })
+    bloodGroup?: string;
+
+    @Column({ nullable: true })
+    religion?: string;
+
+    @Column({ nullable: true })
+    category?: string;
+
+    @Column({ nullable: true })
+    nationality?: string;
+
+    @Column({ nullable: true })
+    fatherOccupation?: string;
+
+    @Column({ nullable: true })
+    motherOccupation?: string;
+
+    @Column({ nullable: true })
+    guardianName?: string;
+
+    @Column({ nullable: true })
+    guardianMobile?: string;
+
+    @Column({ nullable: true })
+    annualIncome?: string;
+
+    @Column({ nullable: true })
+    city?: string;
+
+    @Column({ nullable: true })
+    state?: string;
+
+    @Column({ nullable: true })
+    pincode?: string;
     @Column({ default: false })
-    profileCompleted!: boolean;
-  }
+    isHosteller!: boolean;
+
+    @Column({ nullable: true })
+    country?: string;
+
+    @Column({ nullable: true })
+    photo?: string;
+
+    @Column({ nullable: true })
+    signature?: string;
+        @Column({
+        type: "enum",
+        enum: Gender,
+        nullable: true,
+      })
+      gender?: Gender;
+
+      @Column({
+        type: "enum",
+        enum: StudentStatus,
+        default: StudentStatus.ACTIVE,
+      })
+      status!: StudentStatus;
+        @Column({ default: false })
+        profileCompleted!: boolean;
+      }

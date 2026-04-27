@@ -49,8 +49,10 @@ id!:number;
  @Column({ type: "int", nullable: true })
   collegeId!: number | null; // ✅ FIXED
 
+  // @OneToMany(() => UserRole, (ur) => ur.role)
+  // users!: UserRole[];
   @OneToMany(() => UserRole, (ur) => ur.role)
-  users!: UserRole[];
+userRoles!: UserRole[];
 
   @OneToMany(() => RolePrivilege, (rp) => rp.role)
   privileges!: RolePrivilege[];

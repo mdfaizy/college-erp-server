@@ -1,18 +1,17 @@
 import { Request, Response } from "express";
 import { SubjectService } from "./subject.service";
+import { AuthRequest } from "../../types/authRequest";
 
 const service = new SubjectService();
 
 export class SubjectController {
   async create(
-    req: Request,
+    req: AuthRequest,
     res: Response
   ) {
     try {
       const result =
-        await service.createSubject(
-          req.body
-        );
+        await service.createSubject(req.body, req.user);
 
       res.status(201).json({
         success: true,
@@ -27,7 +26,7 @@ export class SubjectController {
   }
 
   async getAll(
-    req: Request,
+    req: AuthRequest,
     res: Response
   ) {
     try {
@@ -35,11 +34,12 @@ export class SubjectController {
         req.query.semesterId
       );
 
-      const result = semesterId
-        ? await service.getSubjectsBySemester(
-            semesterId
-          )
-        : await service.getAllSubjects();
+   const result = semesterId
+  ? await service.getSubjectsBySemester(
+      semesterId,
+      req.user
+    )
+  : await service.getAllSubjects(req.user);
 
       res.json({
         success: true,
@@ -54,15 +54,15 @@ export class SubjectController {
   }
 
   async getById(
-    req: Request,
+    req: AuthRequest,
     res: Response
   ) {
     try {
       const result =
-        await service.getSubjectById(
-          Number(req.params.id)
-        );
-
+       await service.getSubjectById(
+  Number(req.params.id),
+  req.user
+);
       res.json({
         success: true,
         data: result,
@@ -76,16 +76,16 @@ export class SubjectController {
   }
 
   async update(
-    req: Request,
+    req: AuthRequest,
     res: Response
   ) {
     try {
       const result =
         await service.updateSubject(
-          Number(req.params.id),
-          req.body
-        );
-
+  Number(req.params.id),
+  req.body,
+  req.user
+);
       res.json({
         success: true,
         data: result,
@@ -99,7 +99,7 @@ export class SubjectController {
   }
 
   async delete(
-    req: Request,
+    req: AuthRequest,
     res: Response
   ) {
     try {
